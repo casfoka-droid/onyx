@@ -1,0 +1,2 @@
+export default function C(){return <main className="mx-auto max-w-prose space-y-4 p-8"><h1 className="text-4xl">Confidențialitate</h1>
+<p>Operator: [denumire firmă, CUI, e-mail de contact].</p><p>Colectăm numele, telefonul, e-mailul și observațiile doar pentru gestionarea programării (art. 6 alin. 1 lit. b GDPR). Datele sunt păstrate [perioada] și prelucrate prin furnizorii Supabase, Vercel și Resend.</p><p>Poți cere accesul, rectificarea sau ștergerea datelor și poți depune plângere la ANSPDCP.</p></main>}
