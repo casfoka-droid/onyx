@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {db} from '@/lib/db';
+import Add from './add';
 const day=(x:any)=>new Date(x).toLocaleDateString('sv-SE',{timeZone:'Europe/Bucharest'});
 const hm=(x:any)=>new Date(x).toLocaleTimeString('ro-RO',{timeZone:'Europe/Bucharest',hour:'2-digit',minute:'2-digit'});
 const stare:Record<string,string>={confirmed:'Confirmată',cancelled:'Anulată',completed:'Finalizată',no_show:'Absentă'};
@@ -27,6 +28,7 @@ export default function Admin(){
  return <main className="mx-auto max-w-3xl space-y-5 p-5">
   <div className="flex justify-between"><h1 className="text-4xl">ONYX admin</h1><button className={btn} onClick={()=>sb.auth.signOut()}>Ieși</button></div>
   <p className="rounded bg-onyx p-4 text-cream">Astăzi: {active.filter(r=>day(r.starts_at)===today).length}. Săptămâna aceasta: {inWeek.length}, estimat {inWeek.filter(r=>r.status!=='no_show').reduce((n,r)=>n+r.price,0)} lei.</p>
+  <Add sb={sb} done={load}/>
   <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
   <p role="alert" className="text-red-800">{msg}</p>
   {!list.length&&<p>Nicio programare.</p>}
