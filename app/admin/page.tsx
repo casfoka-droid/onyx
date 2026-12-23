@@ -31,7 +31,7 @@ export default function Admin(){
   <p role="alert" className="text-red-800">{msg}</p>
   {!list.length&&<p>Nicio programare.</p>}
   {list.map(r=><article key={r.id} className="space-y-2 border-b border-gold pb-3">
-   <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}</b> {r.name}, {r.services?.name}, {r.price} lei ({stare[r.status]})</p>
+   <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}</b> {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
    <div className="flex flex-wrap gap-2"><a className={btn} href={`tel:${r.phone}`}>Sună {r.phone}</a>
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
