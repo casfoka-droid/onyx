@@ -2,6 +2,8 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {db} from '@/lib/db';
 import Add from './add';
+import Calendar from './calendar';
+import {dur} from '@/lib/dur';
 import Month from './month';
 const day=(x:any)=>new Date(x).toLocaleDateString('sv-SE',{timeZone:'Europe/Bucharest'});
 const hm=(x:any)=>new Date(x).toLocaleTimeString('ro-RO',{timeZone:'Europe/Bucharest',hour:'2-digit',minute:'2-digit'});
@@ -31,11 +33,12 @@ export default function Admin(){
   <p className="rounded bg-onyx p-4 text-cream">Astăzi: {active.filter(r=>day(r.starts_at)===today).length}. Săptămâna aceasta: {inWeek.length}, estimat {inWeek.filter(r=>r.status!=='no_show').reduce((n,r)=>n+r.price,0)} lei.</p>
   <Month sb={sb}/>
   <Add sb={sb} done={load}/>
+  <Calendar rows={rows} date={date} pick={setDate}/>
   <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
   <p role="alert" className="text-red-800">{msg}</p>
   {!list.length&&<p>Nicio programare.</p>}
   {list.map(r=><article key={r.id} className="space-y-2 border-b border-gold pb-3">
-   <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}</b> {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
+   <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
    <div className="flex flex-wrap gap-2"><a className={btn} href={`tel:${r.phone}`}>Sună {r.phone}</a>
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
