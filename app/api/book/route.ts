@@ -1,3 +1,4 @@
+import {dur} from '@/lib/dur';
 import {createClient} from '@supabase/supabase-js';
 import {Resend} from 'resend';
 const esc=(s:string)=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -11,7 +12,7 @@ export async function POST(req:Request){
   const {data:s}=await sb.from('services').select('name').eq('id',a.service_id).single();
   const when=new Date(a.starts_at).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',dateStyle:'full',timeStyle:'short'});
   const r=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM!,to:a.email,subject:'Programare confirmată – ONYX',
-   html:`<h1>ONYX</h1><p>${esc(a.name)}, programarea ta este confirmată.</p><p>${esc(s!.name)}${a.extras?' + '+esc(a.extras):''}<br>${when}<br>${a.duration} min, ${a.price} lei<br>Cod: ${a.code}</p><p>${process.env.STUDIO_ADDRESS}<br>${process.env.STUDIO_PHONE}</p>`},{idempotencyKey:`confirm-${a.id}`});
+   html:`<h1>ONYX</h1><p>${esc(a.name)}, programarea ta este confirmată.</p><p>${esc(s!.name)}${a.extras?' + '+esc(a.extras):''}<br>${when}<br>${dur(a.duration)}, ${a.price} lei<br>Cod: ${a.code}</p><p>${process.env.STUDIO_ADDRESS}<br>${process.env.STUDIO_PHONE}</p>`},{idempotencyKey:`confirm-${a.id}`});
   if(r.error)console.error(r.error);
  }catch(e){console.error(e)}
  return Response.json({code:a.code});
