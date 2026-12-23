@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {db} from '@/lib/db';
 import Add from './add';
+import Stats from './stats';
 import Calendar from './calendar';
 import {dur} from '@/lib/dur';
 import Month from './month';
@@ -12,7 +13,7 @@ export default function Admin(){
  const sb=useMemo(db,[]);
  const [user,setUser]=useState<any>(null),[email,setE]=useState(''),[pass,setPw]=useState(''),[msg,setMsg]=useState('');
  const [rows,setRows]=useState<any[]>([]),[blocks,setB]=useState<any[]>([]),[q,setQ]=useState(''),[date,setDate]=useState(''),[off,setOff]=useState('');
- const [edit,setEdit]=useState(''),[nd,setNd]=useState(''),[nt,setNt]=useState('');
+ const [tab,setTab]=useState('prog'),[edit,setEdit]=useState(''),[nd,setNd]=useState(''),[nt,setNt]=useState('');
  useEffect(()=>{const {data}=sb.auth.onAuthStateChange((_,s)=>setUser(s?.user??null));return()=>data.subscription.unsubscribe()},[sb]);
  const load=useCallback(async()=>{
   const a=await sb.from('appointments').select('*,services(name)').gte('starts_at',new Date(Date.now()-90*864e5).toISOString()).order('starts_at').limit(1000);
@@ -30,6 +31,9 @@ export default function Admin(){
  const list=rows.filter(r=>(date?day(r.starts_at)===date:q?true:day(r.starts_at)>=today)&&(r.name.toLowerCase().includes(s)||r.phone.includes(s)));
  return <main className="mx-auto max-w-3xl space-y-5 p-5">
   <div className="flex justify-between"><h1 className="text-4xl">ONYX admin</h1><button className={btn} onClick={()=>sb.auth.signOut()}>Ieși</button></div>
+  <nav className="flex gap-2">{[['prog','Programări'],['stats','Statistici']].map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded border border-gold px-4 py-2 ${tab===k?'bg-onyx':''}`}>{l}</button>)}</nav>
+  {tab==='stats'&&<Stats sb={sb}/>}
+  <div className="space-y-5" hidden={tab!=='prog'}>
   <p className="rounded bg-onyx p-4 text-cream">Astăzi: {active.filter(r=>day(r.starts_at)===today).length}. Săptămâna aceasta: {inWeek.length}, estimat {inWeek.filter(r=>r.status!=='no_show').reduce((n,r)=>n+r.price,0)} lei.</p>
   <Month sb={sb}/>
   <Add sb={sb} done={load}/>
@@ -47,4 +51,5 @@ export default function Admin(){
   </article>)}
   <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><input type="date" value={off} onChange={e=>setOff(e.target.value)}/> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>Blochează ziua</button>
    {blocks.map(b=><p key={b.id}>{day(b.period.slice(2,b.period.indexOf(',')-1).replace(' ','T').replace(/\+00$/,'Z'))} <button className="underline" onClick={()=>run(sb.from('blocks').delete().eq('id',b.id))}>Deblochează</button></p>)}</section>
+  </div>
  </main>}
