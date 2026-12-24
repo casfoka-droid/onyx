@@ -13,7 +13,7 @@ export default function Admin(){
  const sb=useMemo(db,[]);
  const [user,setUser]=useState<any>(null),[email,setE]=useState(''),[pass,setPw]=useState(''),[msg,setMsg]=useState('');
  const [rows,setRows]=useState<any[]>([]),[blocks,setB]=useState<any[]>([]),[q,setQ]=useState(''),[date,setDate]=useState(''),[off,setOff]=useState('');
- const [tab,setTab]=useState('prog'),[edit,setEdit]=useState(''),[nd,setNd]=useState(''),[nt,setNt]=useState('');
+ const [tab,setTab]=useState('prog'),[showC,setShowC]=useState(false),[edit,setEdit]=useState(''),[nd,setNd]=useState(''),[nt,setNt]=useState('');
  useEffect(()=>{const {data}=sb.auth.onAuthStateChange((_,s)=>setUser(s?.user??null));return()=>data.subscription.unsubscribe()},[sb]);
  const load=useCallback(async()=>{
   const a=await sb.from('appointments').select('*,services(name)').gte('starts_at',new Date(Date.now()-90*864e5).toISOString()).order('starts_at').limit(1000);
@@ -28,7 +28,7 @@ export default function Admin(){
  const week=new Date(today);week.setDate(week.getDate()-(week.getDay()+6)%7);const mon=day(week);week.setDate(week.getDate()+6);const sun=day(week);
  const inWeek=active.filter(r=>day(r.starts_at)>=mon&&day(r.starts_at)<=sun);
  const s=q.toLowerCase();
- const list=rows.filter(r=>(date?day(r.starts_at)===date:q?true:day(r.starts_at)>=today)&&(r.name.toLowerCase().includes(s)||r.phone.includes(s)));
+ const list=rows.filter(r=>(showC||r.status!=='cancelled')&&(date?day(r.starts_at)===date:q?true:day(r.starts_at)>=today)&&(r.name.toLowerCase().includes(s)||r.phone.includes(s)));
  return <main className="mx-auto max-w-3xl space-y-5 p-5">
   <div className="flex justify-between"><h1 className="text-4xl">ONYX admin</h1><button className={btn} onClick={()=>sb.auth.signOut()}>Ieși</button></div>
   <nav className="flex gap-2">{[['prog','Programări'],['stats','Statistici']].map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded border border-gold px-4 py-2 ${tab===k?'bg-onyx':''}`}>{l}</button>)}</nav>
@@ -40,11 +40,13 @@ export default function Admin(){
   <Calendar rows={rows} date={date} pick={setDate}/>
   <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
   <p role="alert" className="text-red-800">{msg}</p>
+  <label className="flex gap-2"><input type="checkbox" checked={showC} onChange={e=>setShowC(e.target.checked)}/>Arată și programările anulate</label>
   {!list.length&&<p>Nicio programare.</p>}
   {list.map(r=><article key={r.id} className="space-y-2 border-b border-gold pb-3">
    <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
    <div className="flex flex-wrap gap-2"><a className={btn} href={`tel:${r.phone}`}>Sună {r.phone}</a>
+   {r.status==='cancelled'&&<button className={btn} onClick={()=>{if(window.confirm(`Ștergi definitiv programarea anulată a clientei ${r.name}?`))run(sb.from('appointments').delete().eq('id',r.id).eq('status','cancelled').select().single())}}>Șterge definitiv</button>}
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
    {edit===r.id&&<div className="flex flex-wrap gap-2"><input type="date" value={nd} onChange={e=>setNd(e.target.value)}/><input type="time" value={nt} onChange={e=>setNt(e.target.value)}/><button className={btn} onClick={()=>run(sb.rpc('admin_move',{p_id:r.id,p_day:nd,p_time:nt}))}>Salvează</button></div>}
