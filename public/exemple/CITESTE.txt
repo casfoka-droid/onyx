@@ -10,3 +10,4 @@
 10 = Pictura complexitate mare
 11 = Double side
 12 = Stilizat cuticula
+13 = French / Babyboomer
