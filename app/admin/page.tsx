@@ -9,6 +9,7 @@ import Month from './month';
 const day=(x:any)=>new Date(x).toLocaleDateString('sv-SE',{timeZone:'Europe/Bucharest'});
 const hm=(x:any)=>new Date(x).toLocaleTimeString('ro-RO',{timeZone:'Europe/Bucharest',hour:'2-digit',minute:'2-digit'});
 const stare:Record<string,string>={confirmed:'Confirmată',cancelled:'Anulată',completed:'Finalizată',no_show:'Absentă'};
+const wa=(p:string)=>{const n=p.replace(/\D/g,'');return n.startsWith('00')?n.slice(2):n.startsWith('0')?'4'+n:n};
 export default function Admin(){
  const sb=useMemo(db,[]);
  const [user,setUser]=useState<any>(null),[email,setE]=useState(''),[pass,setPw]=useState(''),[msg,setMsg]=useState('');
@@ -45,7 +46,7 @@ export default function Admin(){
   {list.map(r=><article key={r.id} className="space-y-2 border-b border-gold pb-3">
    <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
-   <div className="flex flex-wrap gap-2"><a className={btn} href={`tel:${r.phone}`}>Sună {r.phone}</a>
+   <div className="flex flex-wrap gap-2"><a className={btn} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${wa(r.phone)}`}>WhatsApp {r.phone}</a>
    <button className={btn+' !border-red-700 !text-red-700'} onClick={()=>{if(window.confirm(`Ștergi definitiv programarea din ${day(r.starts_at).split('-').reverse().join('.')} la ${hm(r.starts_at)} a clientei ${r.name}? Nu se poate recupera.`))run(sb.from('appointments').delete().eq('id',r.id).select().single())}}>Șterge</button>
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
