@@ -28,9 +28,9 @@ export default function P(){
   {day&&<section><h2 className="text-2xl">Alege ora</h2><div className="flex flex-wrap gap-2">{slots.map(t=><button key={t} className={chip(time===t)} onClick={()=>setTime(t)}>{t}</button>)}{!slots.length&&<p>Nu mai sunt ore libere. Alege altă zi.</p>}</div></section>}
   {msg&&<p role="alert" className="text-pink-300">{msg}</p>}
   {time&&<form onSubmit={send} className="space-y-3"><h2 className="text-2xl">Datele tale</h2>
-   {([['name','Nume și prenume'],['phone','Telefon'],['email','E-mail'],['notes','Observații (opțional)']] as const).map(([k,l])=><label key={k} className="block">{l}<input className="field" type={k==='email'?'email':'text'} required={k!=='notes'} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
+   {([['name','Nume și prenume'],['phone','Telefon'],['email','E-mail (opțional)'],['notes','Observații (opțional)']] as const).map(([k,l])=><label key={k} className="block">{l}<input className="field" type={k==='email'?'email':'text'} required={k==='name'||k==='phone'} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
    <input className="hidden" tabIndex={-1} autoComplete="off" value={f.website} onChange={e=>setF({...f,website:e.target.value})}/>
    <p className="border-y border-gold py-3">{[svc,...extras].map(x=>x.name).join(' + ')}, {zi(day)} la {time}, {dur(total('duration'))}, {svc.description?'de la ':''}{total('price')} lei<br/>{f.name} {f.phone} {f.email}</p>
-   <label className="flex gap-2"><input type="checkbox" required checked={f.ok} onChange={e=>setF({...f,ok:e.target.checked})}/><span>Am citit <a className="underline" href="/confidentialitate">politica de confidențialitate</a> și accept e-mailurile despre programare.</span></label>
+   <label className="flex gap-2"><input type="checkbox" required checked={f.ok} onChange={e=>setF({...f,ok:e.target.checked})}/><span>Am citit <a className="underline" href="/confidentialitate">politica de confidențialitate</a> și accept să fiu contactată despre programare.</span></label>
    <button className="btn" disabled={busy}>Confirmă programarea</button></form>}
  </main>}

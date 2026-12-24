@@ -6,9 +6,9 @@ export async function POST(req:Request){
  const b=await req.json().catch(()=>null);
  if(!b||b.website||b.ok!==true)return Response.json({error:'Cerere invalidă.'},{status:400});
  const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!);
- const {data:a,error}=await sb.rpc('book',{p_service:b.service,p_day:b.day,p_time:b.time,p_name:b.name,p_phone:b.phone,p_email:b.email,p_notes:b.notes||null,p_extra:b.extra??[]});
- if(error)return Response.json({error:error.message.includes('SLOT_TAKEN')?'Ora tocmai a fost ocupată. Alege alta.':error.message.includes('LIMIT')?'Ai deja 3 programări active.':'Verifică datele introduse.'},{status:409});
- try{
+ const {data:a,error}=await sb.rpc('book',{p_service:b.service,p_day:b.day,p_time:b.time,p_name:b.name,p_phone:b.phone,p_email:b.email||null,p_notes:b.notes||null,p_extra:b.extra??[]});
+ if(error)return Response.json({error:error.message.includes('SLOT_TAKEN')?'Ora tocmai a fost ocupată. Alege alta.':error.message.includes('LIMIT')?'Ai deja 2 programări active. Scrie-ne pe WhatsApp la 0736 116 283.':'Verifică datele introduse.'},{status:409});
+ if(a.email)try{
   const {data:s}=await sb.from('services').select('name').eq('id',a.service_id).single();
   const when=new Date(a.starts_at).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',dateStyle:'full',timeStyle:'short'});
   const r=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM!,to:a.email,subject:'Programare confirmată – ONYX',

@@ -39,6 +39,7 @@ export default function Admin(){
   <p className="rounded bg-onyx p-4 text-cream">Astăzi: {active.filter(r=>day(r.starts_at)===today).length}. Săptămâna aceasta: {inWeek.length}, estimat {inWeek.filter(r=>r.status!=='no_show').reduce((n,r)=>n+r.price,0)} lei.</p>
   <Month sb={sb}/>
   <Add sb={sb} done={load}/>
+  <button className={btn} onClick={()=>{const d=new Date(today);d.setDate(d.getDate()+1);setDate(day(d))}}>Clientele de mâine</button>
   <Calendar rows={rows} date={date} pick={setDate} blocks={blocks} sb={sb} run={run}/>
   <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><div><DateInput value={date} onChange={setDate}/>{date&&<button className="underline" onClick={()=>setDate('')}>Șterge data</button>}</div></div>
   <p role="alert" className="text-red-800">{msg}</p>
@@ -48,6 +49,7 @@ export default function Admin(){
    <p><b>{zi(day(r.starts_at))} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
    <div className="flex flex-wrap gap-2"><a className={btn} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${wa(r.phone)}`}>WhatsApp {r.phone}</a>
+   {r.status==='confirmed'&&Date.parse(r.starts_at)>Date.now()&&<a className={btn} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(`Bună, ${r.name}! Îți reamintim de programarea ta la Onyx Nails din ${zi(day(r.starts_at))}, ora ${hm(r.starts_at)}. Adresa: Strada Soarelui nr. 5, Dărăști-Ilfov. Dacă nu mai poți ajunge, te rugăm să ne anunți. Te așteptăm!`)}`}>Trimite reminder</a>}
    <button className={btn+' !border-red-700 !text-red-700'} onClick={()=>{if(window.confirm(`Ștergi definitiv programarea din ${zi(day(r.starts_at))} la ${hm(r.starts_at)} a clientei ${r.name}? Nu se poate recupera.`))run(sb.from('appointments').delete().eq('id',r.id).select().single())}}>Șterge</button>
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
