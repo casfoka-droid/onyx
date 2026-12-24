@@ -1,0 +1,2 @@
+Pune aici pozele, numite 1.jpg, 2.jpg, 3.jpg ... (maximum 12)
+Optional: sigla pentru coperta, numita coperta.png (format vertical 3:4)

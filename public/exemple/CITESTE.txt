@@ -1,0 +1,12 @@
+1 = Manichiura semipermanenta cu apex
+2 = Gel marime 1-2
+3 = Gel marime 3-4
+4 = Gel marime 5-6
+5 = Gel marime 7-8
+6 = Gel marime 8+
+7 = Slim / French glass
+8 = Pedichiura estetica
+9 = Pictura complexitate medie
+10 = Pictura complexitate mare
+11 = Double side
+12 = Stilizat cuticula
