@@ -17,7 +17,7 @@ export default function P(){
  async function send(e:React.FormEvent){e.preventDefault();setBusy(true);setMsg('');
   try{const r=await fetch('/api/book',{method:'POST',body:JSON.stringify({...f,service:svc.id,extra:ex,day,time})});const j=await r.json();if(r.ok)setCode(j.code);else{setMsg(j.error);load()}}
   catch{setMsg('Conexiunea a eșuat. Încearcă din nou.')}setBusy(false)}
- if(code)return <main className="mx-auto max-w-lg p-8"><h1 className="text-4xl">Programarea ta a fost înregistrată cu succes! Îți mulțumim că ai ales ONYX.</h1><p className="mt-4">Cod: <b>{code}</b></p></main>;
+ if(code)return <main className="mx-auto max-w-lg p-8"><h1 className="text-4xl">Programarea ta a fost înregistrată cu succes! Îți mulțumim că ai ales ONYX.</h1><p className="mt-4">Cod: <b>{code}</b></p><div className="mt-6 flex flex-wrap gap-3"><a className="btn" href={`/api/ics?code=${code}`}>Adaugă în calendar (iPhone)</a><a className="btn" target="_blank" rel="noopener noreferrer" href={`/api/ics?code=${code}&google=1`}>Google Calendar</a></div></main>;
  const extras=services.filter(s=>s.extra&&ex.includes(s.id)),total=(k:'price'|'duration')=>extras.reduce((n,x)=>n+x[k],svc?.[k]??0);
  const chip=(on:boolean)=>`rounded border px-3 py-2 disabled:opacity-30 ${on?'bg-onyx text-white':'bg-black/60'}`;
  return <main className="mx-auto max-w-lg space-y-8 p-6"><h1 className="text-5xl">Programare</h1>
