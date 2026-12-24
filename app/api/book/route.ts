@@ -15,5 +15,10 @@ export async function POST(req:Request){
    html:`<h1>ONYX</h1><p>${esc(a.name)}, programarea ta este confirmată.</p><p>${esc(s!.name)}${a.extras?' + '+esc(a.extras):''}<br>${when}<br>${dur(a.duration)}, ${a.price} lei<br>Cod: ${a.code}</p><p>${process.env.STUDIO_ADDRESS}<br>${process.env.STUDIO_PHONE}</p>`},{idempotencyKey:`confirm-${a.id}`});
   if(r.error)console.error(r.error);
  }catch(e){console.error(e)}
+ if(process.env.NTFY_TOPIC)try{
+  await fetch(`https://ntfy.sh/${process.env.NTFY_TOPIC}`,{method:'POST',signal:AbortSignal.timeout(4000),
+   headers:{Title:'Programare noua ONYX',Click:`${new URL(req.url).origin}/admin`},
+   body:new Date(a.starts_at).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',dateStyle:'full',timeStyle:'short'})});
+ }catch(e){console.error(e)}
  return Response.json({code:a.code});
 }
