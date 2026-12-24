@@ -39,7 +39,7 @@ export default function Admin(){
   <p className="rounded bg-onyx p-4 text-cream">Astăzi: {active.filter(r=>day(r.starts_at)===today).length}. Săptămâna aceasta: {inWeek.length}, estimat {inWeek.filter(r=>r.status!=='no_show').reduce((n,r)=>n+r.price,0)} lei.</p>
   <Month sb={sb}/>
   <Add sb={sb} done={load}/>
-  <Calendar rows={rows} date={date} pick={setDate}/>
+  <Calendar rows={rows} date={date} pick={setDate} blocks={blocks} sb={sb} run={run}/>
   <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><div><DateInput value={date} onChange={setDate}/>{date&&<button className="underline" onClick={()=>setDate('')}>Șterge data</button>}</div></div>
   <p role="alert" className="text-red-800">{msg}</p>
   <label className="flex gap-2"><input type="checkbox" checked={showC} onChange={e=>setShowC(e.target.checked)}/>Arată și programările anulate</label>
@@ -53,7 +53,6 @@ export default function Admin(){
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
    {edit===r.id&&<div className="flex flex-wrap gap-2"><DateInput value={nd} onChange={setNd}/><input type="time" value={nt} onChange={e=>setNt(e.target.value)}/><button className={btn} onClick={()=>run(sb.rpc('admin_move',{p_id:r.id,p_day:nd,p_time:nt}))}>Salvează</button></div>}
   </article>)}
-  <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><label className="block">1. Apasă în căsuță și alege ziua<DateInput value={off} onChange={setOff}/></label> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>2. Blochează ziua</button>
-   {blocks.map(b=><p key={b.id}>{zi(day(b.period.slice(2,b.period.indexOf(',')-1).replace(' ','T').replace(/\+00$/,'Z')))} <button className="underline" onClick={()=>run(sb.from('blocks').delete().eq('id',b.id))}>Deblochează</button></p>)}</section>
+
   </div>
  </main>}
