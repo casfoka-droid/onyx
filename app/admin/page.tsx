@@ -49,7 +49,7 @@ export default function Admin(){
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
    {edit===r.id&&<div className="flex flex-wrap gap-2"><input type="date" value={nd} onChange={e=>setNd(e.target.value)}/><input type="time" value={nt} onChange={e=>setNt(e.target.value)}/><button className={btn} onClick={()=>run(sb.rpc('admin_move',{p_id:r.id,p_day:nd,p_time:nt}))}>Salvează</button></div>}
   </article>)}
-  <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><input type="date" value={off} onChange={e=>setOff(e.target.value)}/> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>Blochează ziua</button>
+  <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><label className="block">1. Apasă în căsuță și alege ziua<input className="field" type="date" value={off} onClick={e=>{try{e.currentTarget.showPicker()}catch{}}} onChange={e=>setOff(e.target.value)}/></label> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>2. Blochează ziua</button>
    {blocks.map(b=><p key={b.id}>{day(b.period.slice(2,b.period.indexOf(',')-1).replace(' ','T').replace(/\+00$/,'Z'))} <button className="underline" onClick={()=>run(sb.from('blocks').delete().eq('id',b.id))}>Deblochează</button></p>)}</section>
   </div>
  </main>}
