@@ -1,4 +1,5 @@
 'use client';
+import {zi} from '@/lib/date';
 import {dur} from '@/lib/dur';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {db} from '@/lib/db';
@@ -29,7 +30,7 @@ export default function P(){
   {time&&<form onSubmit={send} className="space-y-3"><h2 className="text-2xl">Datele tale</h2>
    {([['name','Nume și prenume'],['phone','Telefon'],['email','E-mail'],['notes','Observații (opțional)']] as const).map(([k,l])=><label key={k} className="block">{l}<input className="field" type={k==='email'?'email':'text'} required={k!=='notes'} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
    <input className="hidden" tabIndex={-1} autoComplete="off" value={f.website} onChange={e=>setF({...f,website:e.target.value})}/>
-   <p className="border-y border-gold py-3">{[svc,...extras].map(x=>x.name).join(' + ')}, {day.split('-').reverse().join('.')} la {time}, {dur(total('duration'))}, {svc.description?'de la ':''}{total('price')} lei<br/>{f.name} {f.phone} {f.email}</p>
+   <p className="border-y border-gold py-3">{[svc,...extras].map(x=>x.name).join(' + ')}, {zi(day)} la {time}, {dur(total('duration'))}, {svc.description?'de la ':''}{total('price')} lei<br/>{f.name} {f.phone} {f.email}</p>
    <label className="flex gap-2"><input type="checkbox" required checked={f.ok} onChange={e=>setF({...f,ok:e.target.checked})}/><span>Am citit <a className="underline" href="/confidentialitate">politica de confidențialitate</a> și accept e-mailurile despre programare.</span></label>
    <button className="btn" disabled={busy}>Confirmă programarea</button></form>}
  </main>}

@@ -1,4 +1,5 @@
 'use client';
+import {zi} from '@/lib/date';
 import {useState} from 'react';
 const iso=(d:Date)=>d.toLocaleDateString('sv-SE');
 export default function Calendar({rows,date,pick}:{rows:any[];date:string;pick:(d:string)=>void}){
@@ -15,5 +16,5 @@ export default function Calendar({rows,date,pick}:{rows:any[];date:string;pick:(
      <b>{i+1}</b>{list.map(r=><span key={r.id} className="block truncate text-[10px] leading-tight sm:text-xs">{new Date(r.starts_at).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})} {r.name}</span>)}
     </button>})}
   </div>
-  {date&&<p className="mt-2">Programările din {date.split('-').reverse().join('.')} sunt mai jos. <button className="underline" onClick={()=>pick('')}>Arată toate cele viitoare</button></p>}
+  {date&&<p className="mt-2">Programările din {zi(date)} sunt mai jos. <button className="underline" onClick={()=>pick('')}>Arată toate cele viitoare</button></p>}
  </section>}

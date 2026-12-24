@@ -1,4 +1,5 @@
 'use client';
+import {DateInput,zi} from '@/lib/date';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {db} from '@/lib/db';
 import Add from './add';
@@ -39,20 +40,20 @@ export default function Admin(){
   <Month sb={sb}/>
   <Add sb={sb} done={load}/>
   <Calendar rows={rows} date={date} pick={setDate}/>
-  <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
+  <div className="grid gap-2 sm:grid-cols-2"><input className="field" placeholder="Caută nume sau telefon" value={q} onChange={e=>setQ(e.target.value)}/><div><DateInput value={date} onChange={setDate}/>{date&&<button className="underline" onClick={()=>setDate('')}>Șterge data</button>}</div></div>
   <p role="alert" className="text-red-800">{msg}</p>
   <label className="flex gap-2"><input type="checkbox" checked={showC} onChange={e=>setShowC(e.target.checked)}/>Arată și programările anulate</label>
   {!list.length&&<p>Nicio programare.</p>}
   {list.map(r=><article key={r.id} className="space-y-2 border-b border-gold pb-3">
-   <p><b>{day(r.starts_at).split('-').reverse().join('.')} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
+   <p><b>{zi(day(r.starts_at))} {hm(r.starts_at)}–{hm(Date.parse(r.starts_at)+r.duration*6e4)}</b> ({dur(r.duration)}) {r.name}, {r.services?.name}{r.extras?` + ${r.extras}`:''}, {r.price} lei ({stare[r.status]})</p>
    {r.notes&&<p>{r.notes}</p>}
    <div className="flex flex-wrap gap-2"><a className={btn} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${wa(r.phone)}`}>WhatsApp {r.phone}</a>
-   <button className={btn+' !border-red-700 !text-red-700'} onClick={()=>{if(window.confirm(`Ștergi definitiv programarea din ${day(r.starts_at).split('-').reverse().join('.')} la ${hm(r.starts_at)} a clientei ${r.name}? Nu se poate recupera.`))run(sb.from('appointments').delete().eq('id',r.id).select().single())}}>Șterge</button>
+   <button className={btn+' !border-red-700 !text-red-700'} onClick={()=>{if(window.confirm(`Ștergi definitiv programarea din ${zi(day(r.starts_at))} la ${hm(r.starts_at)} a clientei ${r.name}? Nu se poate recupera.`))run(sb.from('appointments').delete().eq('id',r.id).select().single())}}>Șterge</button>
    {r.status==='confirmed'&&<><button className={btn} onClick={()=>{setEdit(r.id);setNd(day(r.starts_at));setNt(hm(r.starts_at))}}>Modifică</button>
     {(['completed','no_show','cancelled'] as const).map(v=><button key={v} className={btn} onClick={()=>{if(v!=='cancelled'||window.confirm('Anulezi programarea? Clienta nu primește e-mail automat.'))run(sb.from('appointments').update({status:v}).eq('id',r.id))}}>{v==='cancelled'?'Anulează':stare[v]}</button>)}</>}</div>
-   {edit===r.id&&<div className="flex flex-wrap gap-2"><input type="date" value={nd} onChange={e=>setNd(e.target.value)}/><input type="time" value={nt} onChange={e=>setNt(e.target.value)}/><button className={btn} onClick={()=>run(sb.rpc('admin_move',{p_id:r.id,p_day:nd,p_time:nt}))}>Salvează</button></div>}
+   {edit===r.id&&<div className="flex flex-wrap gap-2"><DateInput value={nd} onChange={setNd}/><input type="time" value={nt} onChange={e=>setNt(e.target.value)}/><button className={btn} onClick={()=>run(sb.rpc('admin_move',{p_id:r.id,p_day:nd,p_time:nt}))}>Salvează</button></div>}
   </article>)}
-  <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><label className="block">1. Apasă în căsuță și alege ziua<input className="field" type="date" value={off} onClick={e=>{try{e.currentTarget.showPicker()}catch{}}} onChange={e=>setOff(e.target.value)}/></label> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>2. Blochează ziua</button>
-   {blocks.map(b=><p key={b.id}>{day(b.period.slice(2,b.period.indexOf(',')-1).replace(' ','T').replace(/\+00$/,'Z'))} <button className="underline" onClick={()=>run(sb.from('blocks').delete().eq('id',b.id))}>Deblochează</button></p>)}</section>
+  <section className="space-y-2"><h2 className="text-2xl">Zile libere</h2><label className="block">1. Apasă în căsuță și alege ziua<DateInput value={off} onChange={setOff}/></label> <button className={btn} disabled={!off} onClick={()=>run(sb.rpc('block_day',{p_day:off}))}>2. Blochează ziua</button>
+   {blocks.map(b=><p key={b.id}>{zi(day(b.period.slice(2,b.period.indexOf(',')-1).replace(' ','T').replace(/\+00$/,'Z')))} <button className="underline" onClick={()=>run(sb.from('blocks').delete().eq('id',b.id))}>Deblochează</button></p>)}</section>
   </div>
  </main>}
